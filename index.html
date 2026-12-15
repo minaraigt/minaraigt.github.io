@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MinaraiGt フレーズ帳｜ジャズギターの Ⅱ-Ⅴ-Ⅰ フレーズ（TAB譜と音つき）</title>
+<meta name="description" content="ジャズギターの Ⅱ-Ⅴ-Ⅰ まわりのフレーズを、TAB譜とブラウザで鳴る音で練習できるフレーズ帳。裏コード、トライアドペア、メロディックマイナー、アッパーストラクチャーなど。毎週新しいフレーズを追加しています。">
+<meta property="og:title" content="MinaraiGt フレーズ帳">
+<meta property="og:description" content="ジャズギターの Ⅱ-Ⅴ-Ⅰ フレーズを TAB譜と音で。毎週更新。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf8,#15171b);--ink:light-dark(#16181d,#e8e8e4);--sub:light-dark(#5b6170,#a2a7b3);--line:light-dark(#c9ccd3,#3a3e47);--card:light-dark(#ffffff,#1d2026);--blue:light-dark(#1f3a5f,#8fb0d8);--acc:#e2621b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0 0 8px}
+h2{font-size:21px;margin:0}
+p{margin:6px 0;max-width:70ch}
+a{color:var(--blue)}
+button,select,input{font:inherit}
+.links{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;margin-top:6px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin-top:16px;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.ctl label{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:15px;min-height:44px}
+.ctl input[type=range]{width:150px;accent-color:var(--acc)}
+.ctl input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.bpm{color:var(--ink);font-weight:700;min-width:3.5em;text-align:right;white-space:nowrap}
+.btn{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.6;cursor:default}
+.btn:focus-visible,.ctl input:focus-visible,.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.note-s{font-size:13px;color:var(--sub)}
+/* 絞り込み */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 10px}
+.tabs button{min-height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--sub);font-size:15px}
+.chip{min-height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:700}
+.filters select{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px}
+.prog-bar{margin-top:12px;font-size:14px;color:var(--sub)}
+.prog-bar b{color:var(--ink)}
+/* カード */
+.ph{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:16px clamp(12px,2vw,22px);margin-bottom:20px}
+.ph.ok{border-color:light-dark(#9fb79a,#4d6a48)}
+.ph-h{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.ph-h .tag{color:var(--sub);font-size:15px}
+.ph-h .no{color:var(--acc);font-weight:700;font-size:14px;margin-right:6px}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.cats span{font-size:12px;color:var(--blue);border:1px solid var(--line);border-radius:10px;padding:0 8px}
+.hito{color:var(--sub);font-size:15px;margin-top:6px}
+.tabwrap{overflow-x:auto;margin:12px 0 6px}
+.tabwrap svg{display:block;min-width:640px;width:100%;height:auto}
+.tabwrap.fit{overflow-x:visible}.tabwrap.fit svg{min-width:0;margin-bottom:6px}
+.ph ul{margin:8px 0 0;padding-left:1.2em}
+.ph li{margin:4px 0;max-width:75ch}
+.rec{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:15px;color:var(--sub)}
+.rec label{display:flex;align-items:center;gap:8px;min-height:44px}
+.rec input{width:20px;height:20px;accent-color:var(--acc)}
+.rec .cnt{color:var(--ink);font-weight:700}
+.rec button{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+svg text{font-family:"Noto Sans JP",system-ui,sans-serif}
+.n-bg{fill:var(--card)}.n-tx{fill:var(--ink);font-weight:700}
+.n.on .n-bg{fill:var(--acc)}.n.on .n-tx{fill:#fff}
+.str{stroke:var(--line)}.bar{stroke:var(--sub)}.chd{fill:var(--blue);font-weight:700}.lbl{fill:var(--sub)}
+.cur{stroke:var(--acc);stroke-width:2}
+.th-l{fill:none;stroke:var(--blue);stroke-width:1.5}.th{fill:var(--blue);font-weight:700}.th-s{fill:var(--sub)}
+.fgt{fill:var(--acc);font-weight:700}
+.st{border-left:3px solid var(--blue);padding:6px 14px;margin:12px 0 20px;max-width:75ch}.st ol{margin:6px 0;padding-left:1.3em}.st li{margin:4px 0;font-size:15px}
+.empty{color:var(--sub);padding:20px 0}
+.foot{border-top:1px solid var(--line);color:var(--sub);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>MinaraiGt フレーズ帳</h1>
+  <p>ジャズギターの Ⅱ-Ⅴ-Ⅰ まわりのフレーズを、TAB譜と音で練習するためのページです。「今日のフレーズ」は毎週追加しています。TAB譜の下の藍色の括弧は「この区間で頭に置くこと」、灰色の文字はその理由です。</p>
+  <div class="links"><a href="https://www.youtube.com/@minaraigt" target="_blank" rel="noopener">YouTube（見習いGT）</a><a href="https://www.instagram.com/minarai_gt/" target="_blank" rel="noopener">Instagram</a></div>
+  <div class="ctl">
+    <label>テンポ <input type="range" id="tempo" min="60" max="220" value="160"><span class="bpm" id="bpmv">160 BPM</span></label>
+    <label>スウィング <input type="range" id="swing" min="50" max="67" value="58"><span class="bpm" id="swv">58%</span></label>
+    <label><input type="checkbox" id="comp" checked>伴奏コード</label>
+    <label><input type="checkbox" id="loop">ループ</label>
+    <label><input type="checkbox" id="click">メトロノーム</label>
+    <button class="btn ghost" id="stopAll" type="button">停止</button>
+  </div>
+  <p class="note-s">音はブラウザ内で合成した、高域を削り低域を効かせたクリーントーン風の音です。iPhone のサイレントモードでも鳴ります。スウィングは8分音符の表拍が占める割合（50%でイーブン、67%で3連的）です。</p>
+
+  <div class="tabs" id="tabs">
+    <button type="button" data-kind="all" aria-pressed="true">すべて</button>
+    <button type="button" data-kind="daily" aria-pressed="false">今日のフレーズ</button>
+    <button type="button" data-kind="core" aria-pressed="false">基本の6つ</button>
+    <button type="button" data-kind="drill" aria-pressed="false">右手の練習</button>
+  </div>
+  <div class="filters">
+    <span>考え方</span><span id="cats" style="display:contents"></span>
+    <label>キー <select id="keysel"><option value="">すべて</option></select></label>
+    <label><input type="checkbox" id="notyet" style="width:20px;height:20px;accent-color:var(--acc)">まだ弾けていないものだけ</label>
+  </div>
+  <div class="prog-bar" id="progbar"></div>
+</header>
+
+<main class="band" style="padding-top:0" id="list"></main>
+
+<footer class="band foot">
+  <p>譜面の数字はフレット番号、上から1弦（高いE）〜6弦（低いE）。スウィングは8分音符の裏拍だけに掛かり、3連の部分には掛かりません。音はブラウザ内で合成しているため、実機のギターとは質感が異なります。</p>
+  <p>「弾けた」の印と練習回数は、この端末のブラウザにだけ保存されます。</p>
+  <p>© MinaraiGt</p>
+</footer>
+
+<script src="core.js"></script>
+<script src="daily.js"></script>
+<script>
+{
+const OPEN={1:64,2:59,3:55,4:50,5:45,6:40};
+const seq=l=>{let t=0;return l.map(([s,f,d,n])=>{const o=[s,f,t,d,n];t+=d;return o})};
+// ---- データをひとつの形にそろえる
+const ITEMS=[
+  // 投稿予定日が来たものだけ出す（先の分は投稿日まで隠す）
+  ...window.DAILY.filter(d=>d.date<=new Date(Date.now()+9*3600e3).toISOString().slice(0,10)).sort((a,b)=>b.no-a.no).map(d=>({...d,id:'d'+d.no,kind:'daily',
+     label:`今日のフレーズ #${d.no}`,notes:seq(d.notes)})),
+  ...window.CORE.map(c=>({...c,kind:c.drill?'drill':'core',label:c.drill?'右手の練習':'基本',notes:seq(c.notes)}))
+];
+const $=id=>document.getElementById(id);
+
+// ---- 練習の記録（この端末のブラウザに保存）
+let rec={};try{rec=JSON.parse(localStorage.getItem('mgtRec')||'{}')}catch(e){}
+const saveRec=()=>{try{localStorage.setItem('mgtRec',JSON.stringify(rec))}catch(e){}};
+const R=id=>rec[id]||(rec[id]={ok:false,n:0});
+
+// ---- 絞り込み
+const state={kind:'all',cat:'',key:'',notyet:false};
+const allCats=[...new Set(ITEMS.flatMap(i=>i.cats||[]))];
+$('cats').innerHTML=allCats.map(c=>`<button type="button" class="chip" data-cat="${c}" aria-pressed="false">${c}</button>`).join('');
+[...new Set(ITEMS.map(i=>i.key))].forEach(k=>$('keysel').insertAdjacentHTML('beforeend',`<option>${k}</option>`));
+document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>{
+  state.kind=b.dataset.kind;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));build()}));
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
+  state.cat=state.cat===b.dataset.cat?'':b.dataset.cat;
+  document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cat===state.cat));build()}));
+$('keysel').addEventListener('change',e=>{state.key=e.target.value;build()});
+$('notyet').addEventListener('change',e=>{state.notyet=e.target.checked;build()});
+const visible=()=>ITEMS.filter(i=>(state.kind==='all'||i.kind===state.kind)&&(!state.cat||(i.cats||[]).includes(state.cat))
+  &&(!state.key||i.key===state.key)&&(!state.notyet||!R(i.id).ok));
+
+// ---- TAB譜の描画（画面幅が狭いときは1小節ごとに折り返す）
+const PX=56,L=54,TOP=40,GAP=18;let per=0;
+function svgFor(p,b0,b1,row){
+  const X=b=>L+(b-b0)*PX;
+  const th=(p.th||[]).filter(t=>t[0]<b1&&t[1]>b0),rows=th.length?Math.max(...th.map(t=>t[3]))+1:0,BY=TOP+GAP*5+44+(p.fg?20:0);
+  const W=L+(b1-b0)*PX+16,H=BY+rows*26+4;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${p.title} のTAB譜">`;
+  for(let i=0;i<6;i++){const y=TOP+i*GAP;s+=`<line class="str" x1="${L}" x2="${W-16}" y1="${y}" y2="${y}"/><text class="lbl" x="${L-12}" y="${y+5}" font-size="13" text-anchor="end">${'eBGDAE'[i]}</text>`}
+  p.bars.filter(b=>b>=b0&&b<=b1).forEach(b=>{const x=X(b);s+=`<line class="bar" x1="${x}" x2="${x}" y1="${TOP}" y2="${TOP+GAP*5}" stroke-width="1.5"/>`});
+  const ch=p.chords.filter(c=>c[1]>=b0&&c[1]<b1),prev=p.chords.filter(c=>c[1]<b0).pop();
+  if(prev&&!ch.some(c=>c[1]===b0))ch.unshift([prev[0],b0]);
+  ch.forEach(([c,b])=>{s+=`<text class="chd" x="${X(b)+10}" y="${TOP-16}" font-size="16">${c}</text>`});
+  p.notes.forEach(([st,f,t,d,n],i)=>{if(t<b0-1e-9||t>=b1-1e-9)return;const x=X(t)+14,y=TOP+(st-1)*GAP;
+    s+=`<g class="n" id="${p.id}n${i}"><rect class="n-bg" x="${x-9}" y="${y-9}" width="18" height="18" rx="4"/><text class="n-tx" x="${x}" y="${y+5}" font-size="14" text-anchor="middle">${f}</text><text class="lbl" x="${x}" y="${TOP+GAP*5+24}" font-size="12" text-anchor="middle">${n}</text>${p.fg?`<text class="fgt" x="${x}" y="${TOP+GAP*5+44}" font-size="14" text-anchor="middle">${p.fg[i]}</text>`:''}</g>`});
+  th.forEach(([a,b,tx,rw,nob])=>{const x0=X(Math.max(a,b0))+4,x1=X(Math.min(b,b1))-4,y=BY+rw*26;
+    if(!nob)s+=`<path class="th-l" d="M${x0} ${y-6}V${y}H${x1}V${y-6}"/>`;
+    if(tx)s+=`<text class="${nob?'th-s':'th'}" x="${x0+2}" y="${y+(nob?2:16)}" font-size="${nob?12:13}">${tx}</text>`});
+  s+=`<line class="cur" x1="-10" x2="-10" y1="${TOP-8}" y2="${TOP+GAP*5+8}" style="display:none"/>`;
+  return s+'</svg>';
+}
+const perFor=()=>innerWidth<640?4:0;
+function drawTab(p){const w=document.querySelector(`[data-tab="${p.id}"]`);if(!w)return;const step=per||p.beats;let h='';
+  for(let b=0,r=0;b<p.beats;b+=step,r++)h+=svgFor(p,b,Math.min(p.beats,b+step),r);w.innerHTML=h;w.classList.toggle('fit',!!per)}
+
+const STRETCH=`<div class="st"><b>弾く前のストレッチ（2〜3分）</b><ol>
+ <li>前腕：腕を前に伸ばし、手のひらを下に向けて反対の手で指先を手前に引く（15秒）。手のひらを上に向けて同じように（15秒）。</li>
+ <li>指：i・m・a（薬指）を1本ずつ、反対の手で軽く甲側へ反らせる（各 10 秒）。</li>
+ <li>脱力：右手を太ももの上でぶらぶら振ってから、力を抜いたまま弦の上に置く。</li></ol>
+ <p class="note-s">橙色の文字は右手の指（p：親指、i：人差し指、m：中指）。メトロノーム 60 から1日 5 ずつ上げ、粒がそろわなくなったら前のテンポに戻します。痛みが出たらその日は中止してください。</p></div>`;
+
+function card(p){const r=R(p.id);
+  return `<section class="ph${r.ok?' ok':''}" id="${p.id}">
+  <div class="ph-h"><div><h2><span class="no">${p.label}</span>${p.title}</h2><span class="tag">${p.prog}</span>
+   <div class="cats">${(p.cats||[]).map(c=>`<span>${c}</span>`).join('')}</div></div>
+  <button class="btn" type="button" data-play="${p.id}" disabled>準備中…</button></div>
+  ${p.hitokoto?`<p class="hito">${p.hitokoto}</p>`:''}
+  <div class="tabwrap" data-tab="${p.id}"></div>
+  <ul>${p.pts.map(x=>`<li>${x}</li>`).join('')}</ul>
+  <div class="rec"><label><input type="checkbox" data-ok="${p.id}"${r.ok?' checked':''}>弾けた</label>
+   <span>練習回数 <span class="cnt" id="cnt-${p.id}">${r.n}</span> 回</span>
+   <button type="button" data-plus="${p.id}">＋1 回</button></div></section>`}
+
+function progress(){const all=ITEMS.filter(i=>i.kind!=='drill'),ok=all.filter(i=>R(i.id).ok).length;
+  $('progbar').innerHTML=`弾けたフレーズ <b>${ok}</b> ／ ${all.length}　・　練習回数の合計 <b>${ITEMS.reduce((a,i)=>a+R(i.id).n,0)}</b> 回`}
+
+let io=null;
+function build(){
+  stop();const v=visible();per=perFor();
+  $('list').innerHTML=v.length?v.map(p=>(p.kind==='drill'&&p.id===v.find(x=>x.kind==='drill').id?STRETCH:'')+card(p)).join(''):'<p class="empty">条件に合うフレーズがありません。</p>';
+  v.forEach(drawTab);
+  document.querySelectorAll('[data-play]').forEach(b=>b.addEventListener('click',()=>{const p=ITEMS.find(x=>x.id===b.dataset.play);if(cur===p)stop();else start(p)}));
+  document.querySelectorAll('[data-ok]').forEach(c=>c.addEventListener('change',()=>{R(c.dataset.ok).ok=c.checked;saveRec();
+    $(c.dataset.ok).classList.toggle('ok',c.checked);progress()}));
+  document.querySelectorAll('[data-plus]').forEach(b=>b.addEventListener('click',()=>{const r=R(b.dataset.plus);r.n++;saveRec();
+    $('cnt-'+b.dataset.plus).textContent=r.n;progress()}));
+  // 画面に近づいたカードから順に音声を用意する
+  if(io)io.disconnect();
+  io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){enqueue(ITEMS.find(x=>x.id===e.target.id));io.unobserve(e.target)}}),{rootMargin:'600px'});
+  v.forEach(p=>{if(rend[p.id]){setReady(p)}else io.observe($(p.id))});
+  progress();
+}
+addEventListener('resize',()=>{if(perFor()!==per){per=perFor();visible().forEach(drawTab)}});
+
+// ---- 音源：撥弦モデル（Karplus-Strong 法）＋基音の正弦波、低域を持ち上げ高域を削り、短い残響
+const SR=44100,LEAD=0.06;
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function pluckBuf(midi,dur,amp){
+  const f=440*Math.pow(2,(midi-69)/12),N=Math.max(2,Math.round(SR/f));
+  const len=Math.ceil(SR*(dur+0.05)),out=new Float32Array(len),ring=new Float32Array(N);
+  let lp=0;for(let i=0;i<N;i++){lp+=0.12*((Math.random()*2-1)-lp);const hump=Math.sin(Math.PI*i/N);ring[i]=0.55*lp*4+0.6*hump}
+  let mean=0;for(let i=0;i<N;i++)mean+=ring[i];mean/=N;for(let i=0;i<N;i++)ring[i]-=mean;
+  const decay=0.9975-Math.max(0,midi-60)*0.0002;let idx=0;const w=2*Math.PI*f/SR,tau=1.6;
+  for(let i=0;i<len;i++){const nx=(idx+1)%N,v=ring[idx];ring[idx]=decay*0.5*(v+ring[nx]);idx=nx;
+    const t=i/SR,env=Math.exp(-t/tau),body=env*(Math.sin(w*i)*0.55+Math.sin(2*w*i)*0.12)*Math.min(1,t/0.004);
+    out[i]=(v*0.45+body)*amp}
+  const rel=Math.floor(SR*0.05),endS=Math.floor(SR*dur);for(let i=endS;i<len;i++)out[i]*=Math.max(0,1-(i-endS)/rel);
+  return out;
+}
+const swingMap=(t,r)=>{const b=Math.floor(t+1e-9),fr=t-b;return Math.abs(fr-0.5)<1e-6?b+r:t};
+async function render(p){
+  const spb=60/Number($('tempo').value),r=Number($('swing').value)/100;
+  const sched=p.notes.map(([st,f,t,d])=>({midi:OPEN[st]+f,s:swingMap(t,r),e:swingMap(t+d,r)}));
+  const len=Math.ceil((LEAD+p.beats*spb+1.6)*SR),oc=new OfflineAudioContext(2,len,SR);
+  const shelf=oc.createBiquadFilter();shelf.type='lowshelf';shelf.frequency.value=220;shelf.gain.value=6;
+  const mid=oc.createBiquadFilter();mid.type='peaking';mid.frequency.value=900;mid.Q.value=0.8;mid.gain.value=-2;
+  const lp1=oc.createBiquadFilter();lp1.type='lowpass';lp1.frequency.value=1500;lp1.Q.value=0.6;
+  const lp2=oc.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=2600;lp2.Q.value=0.5;
+  const bus=oc.createGain();bus.connect(shelf);shelf.connect(mid);mid.connect(lp1);lp1.connect(lp2);
+  const ir=oc.createBuffer(2,Math.floor(SR*1.1),SR);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);let s=0;for(let i=0;i<d.length;i++){s+=0.3*((Math.random()*2-1)-s);d[i]=s*Math.exp(-i/(SR*0.28))}}
+  const conv=oc.createConvolver();conv.buffer=ir;const wet=oc.createGain();wet.gain.value=0.22;
+  lp2.connect(oc.destination);lp2.connect(conv);conv.connect(wet);wet.connect(oc.destination);
+  const put=(data,when,gain)=>{const b=oc.createBuffer(1,data.length,SR);b.copyToChannel(data,0);
+    const s=oc.createBufferSource(),g=oc.createGain();g.gain.value=gain;s.buffer=b;s.connect(g);g.connect(bus);s.start(when)};
+  sched.forEach(n=>put(pluckBuf(n.midi,Math.max(0.08,(n.e-n.s)*spb*0.98),1),LEAD+n.s*spb,0.9));
+  if($('comp').checked)p.comp.forEach(([b,ms],ci)=>{const nb=ci+1<p.comp.length?p.comp[ci+1][0]:p.beats;
+    ms.forEach((m,k)=>put(pluckBuf(m,(nb-b)*spb*0.95,1),LEAD+b*spb+k*0.015,m<45?0.42:0.2))});
+  if($('click').checked)for(let b=0;b<p.beats;b++){const o=oc.createOscillator(),g=oc.createGain(),w=LEAD+b*spb;
+    o.frequency.value=b%4===0?1400:1000;g.gain.setValueAtTime(0.18,w);g.gain.exponentialRampToValueAtTime(0.001,w+0.05);
+    o.connect(g);g.connect(oc.destination);o.start(w);o.stop(w+0.06)}
+  const buf=await oc.startRendering();return {url:URL.createObjectURL(toWav(buf)),sched,spb};
+}
+function toWav(buf){
+  const A=buf.getChannelData(0),B=buf.getChannelData(1),n=A.length;
+  let peak=1e-6;for(let i=0;i<n;i++)peak=Math.max(peak,Math.abs(A[i]),Math.abs(B[i]));
+  const k=0.89/peak,ab=new ArrayBuffer(44+n*4),v=new DataView(ab),ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  ws(0,'RIFF');v.setUint32(4,36+n*4,true);ws(8,'WAVE');ws(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);
+  v.setUint16(22,2,true);v.setUint32(24,SR,true);v.setUint32(28,SR*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);
+  ws(36,'data');v.setUint32(40,n*4,true);
+  let o=44;for(let i=0;i<n;i++){v.setInt16(o,Math.max(-1,Math.min(1,A[i]*k))*32767,true);v.setInt16(o+2,Math.max(-1,Math.min(1,B[i]*k))*32767,true);o+=4}
+  return new Blob([ab],{type:'audio/wav'});
+}
+
+// ---- 音声の準備（順番待ち）と再生
+const rend={},aud={};let cur=null,raf=0,queue=[],busy=false,gen=0;
+const btn=p=>document.querySelector(`[data-play="${p.id}"]`);
+function audFor(p){if(!aud[p.id]){const a=new Audio();a.preload='auto';a.setAttribute('playsinline','');a.addEventListener('ended',()=>{if(cur===p)stop()});aud[p.id]=a}return aud[p.id]}
+function setReady(p){const b=btn(p);if(b){b.disabled=false;b.textContent=cur===p?'■ 停止':'▶ 再生'}}
+function enqueue(p){if(!p||rend[p.id]||queue.includes(p))return;queue.push(p);pump()}
+async function pump(){if(busy)return;busy=true;const g=gen;
+  while(queue.length){const p=queue.shift();try{const r=await render(p);if(g!==gen){URL.revokeObjectURL(r.url);break}
+    const a=audFor(p);if(rend[p.id])URL.revokeObjectURL(rend[p.id].url);rend[p.id]=r;a.src=r.url;a.load();setReady(p)}
+    catch(e){const b=btn(p);if(b)b.textContent='音声を作れません'}}
+  busy=false;if(g!==gen)pump()}
+function stop(){cancelAnimationFrame(raf);
+  if(cur){const a=aud[cur.id];if(a){a.pause();a.currentTime=0}const el=$(cur.id);
+    if(el){el.querySelectorAll('.n.on').forEach(e=>e.classList.remove('on'));el.querySelectorAll('.cur').forEach(l=>l.style.display='none')}
+    const b=btn(cur);if(b)b.textContent='▶ 再生'}
+  cur=null}
+function start(p){stop();const a=aud[p.id],r=rend[p.id];if(!r)return;
+  a.loop=$('loop').checked;a.currentTime=0;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{btn(p).textContent='▶ もう一度押してください'});
+  cur=p;btn(p).textContent='■ 停止';
+  const tick=()=>{if(cur!==p)return;const beat=(a.currentTime-LEAD)/r.spb,step=per||p.beats,bb=Math.max(0,Math.min(p.beats-1e-6,beat)),row=Math.floor(bb/step);
+    $(p.id).querySelectorAll('.cur').forEach((ln,k)=>{if(k!==row){ln.style.display='none';return}const x=L+(bb-row*step)*PX+4;ln.style.display='';ln.setAttribute('x1',x);ln.setAttribute('x2',x)});
+    r.sched.forEach((n,i)=>{const e=$(p.id+'n'+i);if(e)e.classList.toggle('on',beat>=n.s&&beat<n.e)});
+    raf=requestAnimationFrame(tick)};
+  raf=requestAnimationFrame(tick)}
+$('stopAll').addEventListener('click',stop);
+// 設定を変えたら作り直す（いま見えているものから）
+let tmr=0;const re=()=>{clearTimeout(tmr);tmr=setTimeout(()=>{gen++;queue=[];for(const k in rend){URL.revokeObjectURL(rend[k].url);delete rend[k]}build()},300)};
+$('tempo').addEventListener('input',e=>{$('bpmv').textContent=e.target.value+' BPM';re()});
+$('swing').addEventListener('input',e=>{$('swv').textContent=e.target.value+'%';re()});
+$('comp').addEventListener('change',re);$('click').addEventListener('change',re);
+$('loop').addEventListener('change',()=>{for(const k in aud)aud[k].loop=$('loop').checked});
+build();
+}
+</script>
+</body>
+</html>
