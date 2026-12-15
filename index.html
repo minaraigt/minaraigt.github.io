@@ -30,7 +30,7 @@ button,select,input{font:inherit}
 .btn:focus-visible,.ctl input:focus-visible,.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .note-s{font-size:13px;color:var(--sub)}
 /* 絞り込み */
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 10px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
 .tabs button{min-height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .filters{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--sub);font-size:15px}
@@ -74,7 +74,7 @@ svg text{font-family:"Noto Sans JP",system-ui,sans-serif}
 <body>
 <header class="band">
   <h1>MinaraiGt フレーズ帳</h1>
-  <p>ジャズギターの Ⅱ-Ⅴ-Ⅰ まわりのフレーズを、TAB譜と音で練習するためのページです。「今日のフレーズ」は毎週追加しています。TAB譜の下の藍色の括弧は「この区間で頭に置くこと」、灰色の文字はその理由です。</p>
+  <p>ジャズギターの Ⅱ-Ⅴ-Ⅰ まわりのフレーズを、TAB譜と音で練習するためのページです。「今日のフレーズ」は毎日1つずつ増えます。場面から探すか、考え方やキーで絞り込んでください。TAB譜の下の藍色の括弧は「この区間で頭に置くこと」、灰色の文字はその理由です。</p>
   <div class="links"><a href="https://www.youtube.com/@minaraigt" target="_blank" rel="noopener">YouTube（見習いGT）</a><a href="https://www.instagram.com/minarai_gt/" target="_blank" rel="noopener">Instagram</a></div>
   <div class="ctl">
     <label>テンポ <input type="range" id="tempo" min="60" max="220" value="160"><span class="bpm" id="bpmv">160 BPM</span></label>
@@ -86,12 +86,9 @@ svg text{font-family:"Noto Sans JP",system-ui,sans-serif}
   </div>
   <p class="note-s">音はブラウザ内で合成した、高域を削り低域を効かせたクリーントーン風の音です。iPhone のサイレントモードでも鳴ります。スウィングは8分音符の表拍が占める割合（50%でイーブン、67%で3連的）です。</p>
 
-  <div class="tabs" id="tabs">
-    <button type="button" data-kind="all" aria-pressed="true">すべて</button>
-    <button type="button" data-kind="daily" aria-pressed="false">今日のフレーズ</button>
-    <button type="button" data-kind="core" aria-pressed="false">基本の6つ</button>
-    <button type="button" data-kind="drill" aria-pressed="false">右手の練習</button>
-  </div>
+  <h2 style="margin-top:22px">場面から探す</h2>
+  <div class="tabs" id="tabs"></div>
+  <p class="note-s" id="sitdesc"></p>
   <div class="filters">
     <span>考え方</span><span id="cats" style="display:contents"></span>
     <label>キー <select id="keysel"><option value="">すべて</option></select></label>
@@ -129,19 +126,34 @@ const saveRec=()=>{try{localStorage.setItem('mgtRec',JSON.stringify(rec))}catch(
 const R=id=>rec[id]||(rec[id]={ok:false,n:0});
 
 // ---- 絞り込み
-const state={kind:'all',cat:'',key:'',notyet:false};
+const SITS=[
+ ['new','新着','今日のフレーズを新しい順に。毎日1つずつ増えます。'],
+ ['major','メジャーのⅡ-Ⅴ-Ⅰ','Dm7–G7–Cmaj7 のような、いちばんよく出る進行で使うフレーズ。'],
+ ['minor','マイナーのⅡ-Ⅴ-Ⅰ','Bm7(♭5)–E7–Am のような、短調の進行で使うフレーズ。'],
+ ['v7i','Ⅴ7 → Ⅰ の解決','ドミナントから着地するまでの1〜2小節。曲の終わりや、Ⅱm7 が短いときに。'],
+ ['minor7','マイナー7th 一発','Dm7 が何小節も続く場面（モード系の曲、Ⅱm7 が長いとき）で使うフレーズ。'],
+ ['drill','右手の練習','指弾きの右手を鍛える練習。'],
+ ['all','すべて','このページのフレーズ全部。']];
+const PAGE=10;let shown=PAGE;
+const state={sit:'new',cat:'',key:'',notyet:false};
+const fromHash=()=>{const m=location.hash.match(/sit=(\w+)/);if(m&&SITS.some(x=>x[0]===m[1]))state.sit=m[1]};fromHash();
+const inSit=(i,s)=>s==='all'?true:s==='new'?i.kind==='daily':i.sit===s;
+function drawTabs(){$('tabs').innerHTML=SITS.map(([id,name])=>`<button type="button" data-sit="${id}" aria-pressed="${id===state.sit}">${name}（${ITEMS.filter(i=>inSit(i,id)).length}）</button>`).join('');
+  $('sitdesc').textContent=SITS.find(x=>x[0]===state.sit)[2];
+  document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>{state.sit=b.dataset.sit;shown=PAGE;
+    history.replaceState(null,'','#sit='+state.sit);drawTabs();build()}))}
+drawTabs();
 const allCats=[...new Set(ITEMS.flatMap(i=>i.cats||[]))];
 $('cats').innerHTML=allCats.map(c=>`<button type="button" class="chip" data-cat="${c}" aria-pressed="false">${c}</button>`).join('');
 [...new Set(ITEMS.map(i=>i.key))].forEach(k=>$('keysel').insertAdjacentHTML('beforeend',`<option>${k}</option>`));
-document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>{
-  state.kind=b.dataset.kind;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));build()}));
 document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
-  state.cat=state.cat===b.dataset.cat?'':b.dataset.cat;
+  state.cat=state.cat===b.dataset.cat?'':b.dataset.cat;shown=PAGE;
   document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cat===state.cat));build()}));
 $('keysel').addEventListener('change',e=>{state.key=e.target.value;build()});
 $('notyet').addEventListener('change',e=>{state.notyet=e.target.checked;build()});
-const visible=()=>ITEMS.filter(i=>(state.kind==='all'||i.kind===state.kind)&&(!state.cat||(i.cats||[]).includes(state.cat))
+const matched=()=>ITEMS.filter(i=>inSit(i,state.sit)&&(!state.cat||(i.cats||[]).includes(state.cat))
   &&(!state.key||i.key===state.key)&&(!state.notyet||!R(i.id).ok));
+const visible=()=>matched().slice(0,shown);
 
 // ---- TAB譜の描画（画面幅が狭いときは1小節ごとに折り返す）
 const PX=56,L=54,TOP=40,GAP=18;let per=0;
@@ -191,7 +203,10 @@ function progress(){const all=ITEMS.filter(i=>i.kind!=='drill'),ok=all.filter(i=
 let io=null;
 function build(){
   stop();const v=visible();per=perFor();
-  $('list').innerHTML=v.length?v.map(p=>(p.kind==='drill'&&p.id===v.find(x=>x.kind==='drill').id?STRETCH:'')+card(p)).join(''):'<p class="empty">条件に合うフレーズがありません。</p>';
+  const rest=matched().length-v.length;
+  $('list').innerHTML=(v.length?v.map(p=>(p.kind==='drill'&&p.id===v.find(x=>x.kind==='drill').id?STRETCH:'')+card(p)).join(''):'<p class="empty">条件に合うフレーズがありません。</p>')
+    +(rest>0?`<p style="text-align:center"><button class="btn ghost" type="button" id="more">もっと見る（残り ${rest}）</button></p>`:'');
+  if(rest>0)$('more').addEventListener('click',()=>{shown+=PAGE;build()});
   v.forEach(drawTab);
   document.querySelectorAll('[data-play]').forEach(b=>b.addEventListener('click',()=>{const p=ITEMS.find(x=>x.id===b.dataset.play);if(cur===p)stop();else start(p)}));
   document.querySelectorAll('[data-ok]').forEach(c=>c.addEventListener('change',()=>{R(c.dataset.ok).ok=c.checked;saveRec();
@@ -200,7 +215,7 @@ function build(){
     $('cnt-'+b.dataset.plus).textContent=r.n;progress()}));
   // 画面に近づいたカードから順に音声を用意する
   if(io)io.disconnect();
-  io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){enqueue(ITEMS.find(x=>x.id===e.target.id));io.unobserve(e.target)}}),{rootMargin:'600px'});
+  io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){enqueue(ITEMS.find(x=>x.id===e.target.id));io.unobserve(e.target)}}),{rootMargin:'2500px'});
   v.forEach(p=>{if(rend[p.id]){setReady(p)}else io.observe($(p.id))});
   progress();
 }

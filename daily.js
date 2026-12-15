@@ -3,6 +3,7 @@ window.DAILY=[
 {
 "no": 1,
 "date": "2026-12-14",
+"sit": "major",
 "title": "モダンな Ⅱ-Ⅴ-Ⅰ（キーC）",
 "prog": "Dm7 ｜ G7alt ｜ Cmaj7",
 "key": "C",
@@ -246,6 +247,7 @@ window.DAILY=[
 {
 "no": 2,
 "date": "2026-12-15",
+"sit": "major",
 "title": "トライアドペアで通す Ⅱ-Ⅴ-Ⅰ（キーF）",
 "prog": "Gm7 ｜ C7alt ｜ Fmaj7",
 "key": "F",
@@ -481,6 +483,7 @@ window.DAILY=[
 {
 "no": 3,
 "date": "2026-12-16",
+"sit": "minor",
 "title": "マイナーの Ⅱ-Ⅴ-Ⅰ（キーAm）",
 "prog": "Bm7(♭5) ｜ E7alt ｜ Am6",
 "key": "Am",
@@ -716,6 +719,7 @@ window.DAILY=[
 {
 "no": 4,
 "date": "2026-12-17",
+"sit": "major",
 "title": "裏コードの Ⅱ-Ⅴ（キーG）",
 "prog": "Am7 ｜ E♭m7 A♭7 ｜ Gmaj7",
 "key": "G",
@@ -972,6 +976,7 @@ window.DAILY=[
 {
 "no": 5,
 "date": "2026-12-18",
+"sit": "major",
 "title": "アッパーストラクチャー（キーC）",
 "prog": "Dm7 ｜ G7(♭9,13) ｜ C6",
 "key": "C",
@@ -1199,6 +1204,7 @@ window.DAILY=[
 {
 "no": 6,
 "date": "2026-12-19",
+"sit": "major",
 "title": "ペンタのサイドステップ（キーD）",
 "prog": "Em7 ｜ A7alt ｜ Dmaj7",
 "key": "D",
@@ -1440,6 +1446,7 @@ window.DAILY=[
 {
 "no": 7,
 "date": "2026-12-20",
+"sit": "major",
 "title": "エンクロージャーで3度へ（キーB♭）",
 "prog": "Cm7 ｜ F7(♭9) ｜ B♭maj7",
 "key": "B♭",
