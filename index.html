@@ -119,7 +119,7 @@ svg text.mus{font-family:"Mus"}.mus,.bm,.trp{fill:var(--ink)}.stl{stroke:var(--s
 <main class="band" style="padding-top:0" id="list"></main>
 
 <footer class="band foot">
-  <p>五線譜はギター譜の慣習どおり、実際の音より1オクターブ高く書いています。指板の図は、輪が今の区間で使う場所、オレンジが弾いている音、紺の R がルートです（淡い R は、弾かないルートの位置）。薄い藍色の帯でつないだ4つが、その場所で押さえられるコードの形です（点線の丸は、フレーズでは弾かない音）。コード名を押すと、そのコードの形に切り替わります。数字は、そのとき鳴っているコードのルートから数えた度数です。譜面の数字はフレット番号、上から1弦（高いE）〜6弦（低いE）。スウィングは8分音符の裏拍だけに掛かり、3連の部分には掛かりません。ループ再生では、3小節のフレーズに1小節の休みを足して4小節で繰り返します。音はブラウザ内で合成しているため、実機のギターとは質感が異なります。</p>
+  <p>五線譜はギター譜の慣習どおり、実際の音より1オクターブ高く書いています。指板の図は、輪が今の区間で使う場所、オレンジが弾いている音、紺の R がルートです（淡い R は、弾かないルートの位置）。薄い藍色の帯でつないだ4つが、その場所で押さえられるコードの形です（点線の丸は、フレーズでは弾かない音）。コード名を押すと、そのコードの形に切り替わります。数字は、そのとき鳴っているコードのルートから数えた度数です。譜面の数字はフレット番号、上から1弦（高いE）〜6弦（低いE）。スウィングは8分音符の裏拍だけに掛かり、3連の部分には掛かりません。テンポやスウィングは、再生したまま変えられます。ループ再生では、3小節のフレーズに1小節の休みを足して4小節で繰り返します。音はブラウザ内で合成しているため、実機のギターとは質感が異なります。</p>
   <p>「弾けた」の印と練習回数は、この端末のブラウザにだけ保存されます。</p>
   <p>© MinaraiGt</p>
 </footer>
@@ -250,10 +250,13 @@ function build(){
   document.querySelectorAll('[data-plus]').forEach(b=>b.addEventListener('click',()=>{const r=R(b.dataset.plus);r.n++;saveRec();
     $('cnt-'+b.dataset.plus).textContent=r.n;progress()}));
   // 画面に近づいたカードから順に音声を用意する
+  watch();
+  progress();
+}
+function watch(){const v=visible();
   if(io)io.disconnect();
   io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){enqueue(ITEMS.find(x=>x.id===e.target.id));io.unobserve(e.target)}}),{rootMargin:'2500px'});
-  v.forEach(p=>{if(rend[p.id]){setReady(p)}else io.observe($(p.id))});
-  progress();
+  v.forEach(p=>{if(rend[p.id]){setReady(p)}else if($(p.id))io.observe($(p.id))});
 }
 addEventListener('resize',()=>{if(perFor()!==per){per=perFor();visible().forEach(drawTab)}});
 
@@ -298,7 +301,7 @@ async function render(p){
     o.frequency.value=b%4===0?1400:1000;g.gain.setValueAtTime(0.18,w);g.gain.exponentialRampToValueAtTime(0.001,w+0.05);
     o.connect(g);g.connect(oc.destination);o.start(w);o.stop(w+0.06)}
   const buf=await oc.startRendering();const A=buf.getChannelData(0),B=buf.getChannelData(1);
-  return lp?{A,B,sched,spb,C}:{url:URL.createObjectURL(toWav(A,B)),sched,spb,C};
+  return lp?{A,B,sched,spb,C,lp}:{url:URL.createObjectURL(toWav(A,B)),sched,spb,C,lp};
 }
 // 1周ぶんの音を約1分になるまで重ねてつなぐ（余韻は次の周に重なる）
 function loopUrl(r){const c=r.C*r.spb*SR,N=Math.max(2,Math.ceil(60*SR/c)),n=Math.round(N*c),mk=S=>{const o=new Float32Array(n);
@@ -319,7 +322,15 @@ function toWav(A,B){
 // ---- 音声の準備（順番待ち）と再生
 const rend={},aud={};let cur=null,raf=0,queue=[],busy=false,gen=0;
 const btn=p=>document.querySelector(`[data-play="${p.id}"]`);
-function audFor(p){if(!aud[p.id]){const a=new Audio();a.preload='auto';a.setAttribute('playsinline','');a.addEventListener('ended',()=>{if(cur===p)stop()});aud[p.id]=a}return aud[p.id]}
+function mkAud(){const a=new Audio();a.preload='auto';a.setAttribute('playsinline','');a.preservesPitch=a.webkitPreservesPitch=true;
+  a.addEventListener('ended',()=>{if(cur&&aud[cur.id]===a)stop()});return a}
+const audFor=p=>aud[p.id]||(aud[p.id]=mkAud());
+const spb0=()=>60/Number($('tempo').value);
+// 作り直しが済むまでは、いまの音の速さだけを変えて合わせる（音の高さはそのまま）
+const setRate=()=>{if(cur&&rend[cur.id])aud[cur.id].playbackRate=rend[cur.id].spb/spb0()};
+// 差し替え用のもう1つの再生器。再生ボタンを押したときに一度鳴らし、あとで自動で鳴らせるようにしておく
+let spare=null;
+function readySpare(){if(spare)return;spare=mkAud();const z=new Float32Array(2205);spare.src=URL.createObjectURL(toWav(z,z));const q=spare.play();if(q&&q.catch)q.catch(()=>{})}
 function setReady(p){const b=btn(p);if(b){b.disabled=false;b.textContent=cur===p?'■ 停止':'▶ 再生'}}
 function enqueue(p){if(!p||rend[p.id]||queue.includes(p))return;queue.push(p);pump()}
 async function pump(){if(busy)return;busy=true;const g=gen;
@@ -328,27 +339,53 @@ async function pump(){if(busy)return;busy=true;const g=gen;
     catch(e){const b=btn(p);if(b)b.textContent='音声を作れません'}}
   busy=false;if(g!==gen)pump()}
 function stop(){cancelAnimationFrame(raf);
+  if(spare)spare.pause();
   if(cur){const a=aud[cur.id];if(a){a.pause();a.currentTime=0}const el=$(cur.id);
     if(el){el.querySelectorAll('.n.on,.sn.on').forEach(e=>e.classList.remove('on'));el.querySelectorAll('.cur').forEach(l=>l.style.display='none');const fb=FBS[cur.id];if(fb)fb.set(-1,-1,fb.root)}
     const b=btn(cur);if(b)b.textContent='▶ 再生'}
   cur=null}
-function start(p){stop();const a=aud[p.id],r=rend[p.id];if(!r)return;
+function start(p){stop();const a=aud[p.id],r=rend[p.id];if(!r)return;readySpare();
   if(!r.url){for(const k in rend)if(rend[k].N&&rend[k].url){URL.revokeObjectURL(rend[k].url);rend[k].url=''}r.url=loopUrl(r);a.src=r.url}
-  a.loop=$('loop').checked;a.currentTime=0;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{btn(p).textContent='▶ もう一度押してください'});
-  cur=p;btn(p).textContent='■ 停止';
-  const tick=()=>{if(cur!==p)return;const pos=(a.currentTime-LEAD)/r.spb,beat=a.loop&&pos>0?pos%r.C:pos,step=per||p.beats,rest=a.loop&&beat>=p.beats,bb=Math.max(0,Math.min(p.beats-1e-6,beat)),row=Math.floor(bb/step);
+  a.loop=r.lp;a.muted=false;a.currentTime=0;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{btn(p).textContent='▶ もう一度押してください'});
+  cur=p;setRate();btn(p).textContent='■ 停止';
+  const tick=()=>{if(cur!==p)return;const a=aud[p.id],r=rend[p.id];const pos=(a.currentTime-LEAD)/r.spb,beat=a.loop&&pos>0?pos%r.C:pos,step=per||p.beats,rest=a.loop&&beat>=p.beats,bb=Math.max(0,Math.min(p.beats-1e-6,beat)),row=Math.floor(bb/step);
     $(p.id).querySelectorAll('.cur').forEach((ln,k)=>{if(k!==row||rest){ln.style.display='none';return}const x=LX(p)+(bb-row*step)*PX+4;ln.style.display='';ln.setAttribute('x1',x);ln.setAttribute('x2',x)});
     r.sched.forEach((n,i)=>{const on=beat>=n.s&&beat<n.e;for(const c of 'nv'){const e=$(p.id+c+i);if(e)e.classList.toggle('on',on)}});
     const fb=FBS[p.id];if(fb)fb.set(rest?0:beat,r.sched.findIndex(n=>beat>=n.s&&beat<n.e),fb.root);
     raf=requestAnimationFrame(tick)};
   raf=requestAnimationFrame(tick)}
+// 再生したまま、新しい設定で作り直した音へ同じ拍の位置で差し替える
+const wait=ms=>new Promise(f=>setTimeout(f,ms)),once=(a,ev,ms)=>new Promise(f=>{const t=setTimeout(f,ms);a.addEventListener(ev,()=>{clearTimeout(t);f()},{once:true})});
+async function swap(p){const g=gen;let nr;try{nr=await render(p)}catch(e){watch();return}
+  const drop=()=>{if(nr.url)URL.revokeObjectURL(nr.url)};
+  if(g!==gen){drop();return}
+  if(cur!==p){const o=rend[p.id];if(o&&o.url)URL.revokeObjectURL(o.url);rend[p.id]=nr;if(nr.url){const a=audFor(p);a.src=nr.url;a.load()}setReady(p);watch();return}
+  if(!nr.url)nr.url=loopUrl(nr);
+  const A=aud[p.id],r=rend[p.id],B=spare||mkAud(),cy=nr.C*nr.spb;B.muted=true;B.src=nr.url;B.loop=nr.lp;B.load();
+  // 止められた・さらに設定が変わったときはここで終わる。止めたあとの再生用に、作った音だけ残す
+  const off=()=>{if(g!==gen){drop();return true}if(cur===p&&rend[p.id]===r&&aud[p.id]===A)return false;
+    B.pause();if(rend[p.id]===r){if(r.url)URL.revokeObjectURL(r.url);rend[p.id]=nr;spare=A;aud[p.id]=B;setReady(p)}watch();return true};
+  await once(B,'canplay',4000);if(off())return;
+  const want=()=>{let x=(A.currentTime-LEAD)/r.spb;if(A.loop&&x>0)x%=r.C;return LEAD+x*nr.spb};
+  const err=()=>{let d=want()-B.currentTime;if(nr.lp){d%=cy;if(d>cy/2)d-=cy;if(d<-cy/2)d+=cy}return d};
+  B.currentTime=Math.max(0,want());B.playbackRate=1;try{await B.play()}catch(e){if(!off()){B.pause();watch()}return}
+  let lag=0;for(let i=0;i<4;i++){await wait(110);if(off())return;const d=err();if(Math.abs(d)<.012)break;if(i)lag+=d;
+    B.currentTime=Math.max(0,B.currentTime+d+(i?lag-d:0));await once(B,'seeked',500);if(off())return}
+  B.muted=false;A.muted=true;rend[p.id]=nr;aud[p.id]=B;spare=A;setRate();
+  await wait(200);
+  if(cur===p&&aud[p.id]===B&&B.paused&&!B.ended&&!A.paused){A.muted=false;aud[p.id]=A;rend[p.id]=r;spare=B;drop();setRate()} // 差し替えが許されない端末では、速さの変更だけで続ける
+  else{if(spare===A&&g===gen)A.pause();if(r.url)URL.revokeObjectURL(r.url)}
+  watch()}
 $('stopAll').addEventListener('click',stop);
 $('fret').checked=fretOn;$('fret').addEventListener('change',e=>{fretOn=e.target.checked;try{localStorage.setItem('mgtFret',fretOn?'1':'0')}catch(x){}visible().forEach(drawTab)});
 $('loop').checked=loopOn;
 $('grip').checked=gripOn;$('grip').addEventListener('change',e=>{gripOn=e.target.checked;try{localStorage.setItem('mgtGrip',gripOn?'1':'0')}catch(x){}visible().forEach(drawTab)});
 $('staff').checked=staffOn;$('staff').addEventListener('change',e=>{staffOn=e.target.checked;try{localStorage.setItem('mgtStaff',staffOn?'1':'0')}catch(x){}visible().forEach(drawTab)});
 // 設定を変えたら作り直す（いま見えているものから）
-let tmr=0;const re=()=>{clearTimeout(tmr);tmr=setTimeout(()=>{gen++;queue=[];for(const k in rend){URL.revokeObjectURL(rend[k].url);delete rend[k]}build()},300)};
+let tmr=0;const re=()=>{setRate();clearTimeout(tmr);tmr=setTimeout(()=>{gen++;queue=[];const p=cur;
+  for(const k in rend)if(!p||k!==p.id){if(rend[k].url)URL.revokeObjectURL(rend[k].url);delete rend[k]}
+  if(!p){build();return}
+  document.querySelectorAll('[data-play]').forEach(b=>{if(b.dataset.play!==p.id){b.disabled=true;b.textContent='準備中…'}});swap(p)},300)};
 $('tempo').addEventListener('input',e=>{$('bpmv').textContent=e.target.value+' BPM';re()});
 $('swing').addEventListener('input',e=>{$('swv').textContent=e.target.value+'%';re()});
 $('comp').addEventListener('change',re);$('click').addEventListener('change',re);
