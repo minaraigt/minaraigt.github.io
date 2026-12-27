@@ -46,10 +46,12 @@ function fretBoard(P,TH,o){
     if([3,5,7,9,0].includes(m))s+=`<text class="fb-n" x="${X(f)}" y="${yb+o.r+o.fs*1.15}" font-size="${o.fs}" text-anchor="middle">${f}</text>`}
   for(let k=0;k<=n;k++)s+=`<line class="fb-w${k===0&&lo===1?' fb-0':''}" x1="${x0+k*cw}" x2="${x0+k*cw}" y1="${Y(1)}" y2="${yb}"/>`;
   for(let i=1;i<=6;i++)s+=`<line class="fb-s" x1="${x0}" x2="${o.w-4}" y1="${Y(i)}" y2="${Y(i)}" stroke-width="${(.8+i*.16)*(o.k||1)}"/>`;
-  const GR=o.grip?P.chords.map((c,i)=>gripFor(P,i,lo,hi)):[];
+  // コードの形。P.shapes（[開始拍,終了拍,コード名,[[弦,フレット],…]]）があればそれを使い、なければコードごとに自動で選ぶ
+  const SH=P.shapes?P.shapes.map(q=>[q[2],q[0]]):P.chords.map(c=>[c[0],c[1]]),shAt=t=>{let k=0;SH.forEach((q,i)=>{if(q[1]<=t+1e-6)k=i});return k};
+  const GR=!o.grip?[]:P.shapes?P.shapes.map(q=>q[3]):P.chords.map((c,i)=>gripFor(P,i,lo,hi));
   const tx=(x,y,t)=>`<text x="${x}" y="${y+o.r*.37}" font-size="${o.r*1.06}" text-anchor="middle">${t}</text>`;
   GR.forEach((g,i)=>{if(!g)return;const pt=g.map(([a,b])=>X(b)+' '+Y(a));
-    s+=`<g class="gp" data-c="${i}"><path class="gp-l" d="M${pt.join('L')}" stroke-width="${o.r*2+7}"/>`+g.map(([a,b])=>`<g class="gd" data-k="${a}_${b}"><circle cx="${X(b)}" cy="${Y(a)}" r="${o.r}"/>${tx(X(b),Y(a),degree(P.chords[i][0],(OP[a]+b)%12))}</g>`).join('')+'</g>'});
+    s+=`<g class="gp" data-c="${i}"><path class="gp-l" d="M${pt.join('L')}" stroke-width="${o.r*2+7}"/>`+g.map(([a,b])=>`<g class="gd" data-k="${a}_${b}"><circle cx="${X(b)}" cy="${Y(a)}" r="${o.r}"/>${tx(X(b),Y(a),degree(chordAt(P,SH[i][1])[0],(OP[a]+b)%12))}</g>`).join('')+'</g>'});
   [...new Set(P.chords.map(c=>rootOf(c[0])))].forEach(pc=>{for(let st=1;st<=6;st++)for(let f=lo;f<=hi;f++)if((OP[st]+f)%12===pc)
     s+=`<g class="fr" data-r="${pc}" data-k="${st}_${f}"><circle cx="${X(f)}" cy="${Y(st)}" r="${o.r}"/>${tx(X(f),Y(st),'R')}</g>`});
   const seen={};P.notes.forEach(([st,f])=>{const k=st+'_'+f;if(seen[k])return;seen[k]=1;
@@ -60,10 +62,10 @@ function fretBoard(P,TH,o){
   // beat：今の拍（鳴っていないときは負）、cur：鳴っている音の番号、root：この図を入れた要素
   const set=(beat,cur,root)=>{const b=Math.max(0,Math.min(P.beats-1e-6,beat));let q=SEC.findIndex(([a,e])=>b>=a&&b<e);if(q<0)q=0;
     const c=cur>=0?P.notes[cur][0]+'_'+P.notes[cur][1]:'',rp=String(rootOf(chordAt(P,cur>=0?P.notes[cur][2]:b)[0])),m=ks[q];
-    const ci=P.chords.indexOf(chordAt(P,b)),gk=GR[ci]?GR[ci].map(x=>x[0]+'_'+x[1]):[];
+    const ci=shAt(b),gk=GR[ci]?GR[ci].map(x=>x[0]+'_'+x[1]):[];
     root.querySelectorAll('.gp').forEach(g=>{const w=+g.dataset.c===ci;g.classList.toggle('sh',w);if(w)g.querySelectorAll('.gd').forEach(e=>e.classList.toggle('hid',e.dataset.k in m||e.dataset.k===c))});
     root.querySelectorAll('.fr').forEach(g=>g.classList.toggle('sh',g.dataset.r===rp&&!(g.dataset.k in m)&&!gk.includes(g.dataset.k)));
     root.querySelectorAll('.fd').forEach(g=>{const k=g.dataset.k,on=k===c,v=on?deg[cur]:m[k]||'';g.classList.toggle('sec',k in m);g.classList.toggle('on',on);g.classList.toggle('rt',v==='R');
       const e=g.lastElementChild;if(e.textContent!==v){e.textContent=v;e.setAttribute('font-size',o.r*(v.length>2?.82:v.length>1?.95:1.06))}})};
-  return{svg:s+'</svg>',set,deg,grips:GR};
+  return{svg:s+'</svg>',set,deg,grips:GR,shapes:SH,shapeAt:shAt};
 }

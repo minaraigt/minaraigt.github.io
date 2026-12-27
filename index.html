@@ -131,7 +131,7 @@ svg text.mus{font-family:"Mus"}.mus,.bm,.trp{fill:var(--ink)}.stl{stroke:var(--s
 <main class="band" style="padding-top:0" id="list"></main>
 
 <footer class="band foot">
-  <p>五線譜はギター譜の慣習どおり、実際の音より1オクターブ高く書いています。指板の図は、輪が今の区間で使う場所、オレンジが弾いている音、紺の R がルートです（淡い R は、弾かないルートの位置）。薄い藍色の帯でつないだ4つが、その場所で押さえられるコードの形です（点線の丸は、フレーズでは弾かない音）。コード名を押すと、そのコードの形に切り替わります。数字は、そのとき鳴っているコードのルートから数えた度数です。譜面の数字はフレット番号、上から1弦（高いE）〜6弦（低いE）。スウィングは8分音符の裏拍だけに掛かり、3連の部分には掛かりません。テンポやスウィングは、再生したまま変えられます。ループ再生では、3小節のフレーズに1小節の休みを足して4小節で繰り返します。音はブラウザ内で合成しているため、実機のギターとは質感が異なります。</p>
+  <p>五線譜はギター譜の慣習どおり、実際の音より1オクターブ高く書いています。指板の図は、輪が今の区間で使う場所、オレンジが弾いている音、紺の R がルートです（淡い R は、弾かないルートの位置）。薄い藍色の帯でつないだ4つが、その場所で押さえられるコードの形です（点線の丸は、フレーズでは弾かない音）。コード名を押すと、そのコードの形に切り替わります。1つのコードの中で、別のコードの形を続けて使うフレーズもあります（#14 など）。数字は、そのとき鳴っているコードのルートから数えた度数です。譜面の数字はフレット番号、上から1弦（高いE）〜6弦（低いE）。スウィングは8分音符の裏拍だけに掛かり、3連の部分には掛かりません。テンポやスウィングは、再生したまま変えられます。ループ再生では、3小節のフレーズに1小節の休みを足して4小節で繰り返します。音はブラウザ内で合成しているため、実機のギターとは質感が異なります。</p>
   <p>「弾けた」の印と練習回数は、この端末のブラウザにだけ保存されます。</p>
   <p>© MinaraiGt</p>
 </footer>
@@ -224,9 +224,9 @@ function drawTab(p){const w=document.querySelector(`[data-tab="${p.id}"]`);if(!w
   const f=document.querySelector(`[data-fb="${p.id}"]`),q=document.querySelector(`[data-fbc="${p.id}"]`);q.innerHTML='';if(!fretOn){f.innerHTML='';delete FBS[p.id];return}
   const b=FBS[p.id]=fretBoard(p,p.th,{w:per?380:640,gap:per?19:21,r:per?9.2:10.2,fs:11,grip:gripOn});f.innerHTML=b.svg;b.root=f;
   // コード名を押すと、そのコードの形を指板に出す（再生中は自動で切り替わる）
-  if(gripOn){q.innerHTML=p.chords.map(([c],i)=>`<button type="button" data-ci="${i}">${c}</button>`).join('');
-    q.querySelectorAll('button').forEach((e,i)=>e.addEventListener('click',()=>{if(cur!==p)b.set(p.chords[i][1],-1,f)}));
-    const s0=b.set;let last=-1;b.set=(t,n,r)=>{s0(t,n,r);const i=p.chords.indexOf(chordAt(p,Math.max(0,Math.min(p.beats-1e-6,t))));if(i!==last){last=i;q.querySelectorAll('button').forEach((e,k)=>e.setAttribute('aria-pressed',k===i))}}}
+  if(gripOn){const SH=b.shapes||p.chords,at=b.shapeAt||(t=>p.chords.indexOf(chordAt(p,t)));q.innerHTML=SH.map(([c],i)=>`<button type="button" data-ci="${i}">${c}</button>`).join('');
+    q.querySelectorAll('button').forEach((e,i)=>e.addEventListener('click',()=>{if(cur!==p)b.set(SH[i][1],-1,f)}));
+    const s0=b.set;let last=-1;b.set=(t,n,r)=>{s0(t,n,r);const i=at(Math.max(0,Math.min(p.beats-1e-6,t)));if(i!==last){last=i;q.querySelectorAll('button').forEach((e,k)=>e.setAttribute('aria-pressed',k===i))}}}
   b.set(-1,-1,f)}
 
 const STRETCH=`<div class="st"><b>弾く前のストレッチ（2〜3分）</b><ol>
