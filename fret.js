@@ -15,7 +15,7 @@ function chordTones(c){ // [必ず入れる度数, 入れてよい度数]（ル�
   if(/^maj/.test(b))return[[4,11],[0,7,2]];
   if(/^6/.test(b))return[[4,9],[0,7]];
   if(/alt/.test(b))return[[4,10],[0,1,3,6,8]];
-  const t=[];[['♭9',1],['♯9',3],['♯11',6],['♭13',8]].forEach(([n,v])=>{if(b.includes(n))t.push(v)});if(/[(,]13/.test(b))t.push(9);
+  const t=[];[['♭9',1],['♯9',3],['♯11',6],['♭13',8],['♯5',8]].forEach(([n,v])=>{if(b.includes(n))t.push(v)});if(/[(,]13/.test(b))t.push(9);
   return[[4,10],t.length?[0,...t]:[0,7]];
 }
 const GSET=[[4,3,2,1],[5,4,3,2],[6,4,3,2],[5,3,2,1],[6,5,4,3]];
