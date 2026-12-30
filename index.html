@@ -115,7 +115,7 @@ svg text.mus{font-family:"Mus"}.mus,.bm,.trp{fill:var(--ink)}.stl{stroke:var(--s
     <label><input type="checkbox" id="grip" checked>コードの形</label>
     <button class="btn ghost" id="stopAll" type="button">停止</button>
   </div>
-  <p class="note-s">音はブラウザ内で合成した、高域を削り低域を効かせたクリーントーン風の音です。iPhone のサイレントモードでも鳴ります。スウィングは8分音符の表拍が占める割合（50%でイーブン、67%で3連的）です。</p>
+  <p class="note-s">音は、1音ずつ録音されたギターの素材（Karoryfer「Emily Guitar」、CC0）をブラウザ内で鳴らしています。iPhone のサイレントモードでも鳴ります。スウィングは8分音符の表拍が占める割合（50%でイーブン、67%で3連的）です。</p>
 
   <h2 style="margin-top:22px">場面から探す</h2>
   <div class="tabs" id="tabs"></div>
@@ -144,6 +144,7 @@ svg text.mus{font-family:"Mus"}.mus,.bm,.trp{fill:var(--ink)}.stl{stroke:var(--s
 <script src="daily.js"></script>
 <script src="staff.js"></script>
 <script src="fret.js"></script>
+<script src="tone.js"></script>
 <script>
 {
 const OPEN={1:64,2:59,3:55,4:50,5:45,6:40};
@@ -276,7 +277,8 @@ function watch(){const v=visible();
 }
 addEventListener('resize',()=>{if(perFor()!==per){per=perFor();visible().forEach(drawTab)}});
 
-// ---- 音源：撥弦モデル（Karplus-Strong 法）＋基音の正弦波、低域を持ち上げ高域を削り、短い残響
+// ---- 音源：録音したギターの素材を鳴らす（tone.js）。素材を読み込めないときだけ、下の撥弦モデルで鳴らす
+// 撥弦モデル（Karplus-Strong 法）＋基音の正弦波、低域を持ち上げ高域を削り、短い残響
 const SR=44100,LEAD=0.06;
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 function pluckBuf(midi,dur,amp){
@@ -294,10 +296,20 @@ function pluckBuf(midi,dur,amp){
 const swingMap=(t,r)=>{const b=Math.floor(t+1e-9),fr=t-b;return Math.abs(fr-0.5)<1e-6?b+r:t};
 // ループの1周。3小節のフレーズは1小節の休みを足して4小節にする
 const cyc=p=>Math.ceil(p.beats/8)*8;
+let toneNG=false;
 async function render(p){
   const lp=$('loop').checked,clk=$('click').checked,C=lp?cyc(p):p.beats;
   const spb=60/Number($('tempo').value),r=Number($('swing').value)/100;
   const sched=p.notes.map(([st,f,t,d])=>({midi:OPEN[st]+f,s:swingMap(t,r),e:swingMap(t+d,r)}));
+  const done=buf=>{const A=buf.getChannelData(0),B=buf.getChannelData(1);if(clk)addClicks(A,B,C,spb);
+    return lp?{A,B,sched,spb,C,lp}:{url:URL.createObjectURL(toWav(A,B)),sched,spb,C,lp}};
+  if(!toneNG)try{
+    const notes=p.notes.map(([st,f,t,d],i)=>({midi:OPEN[st]+f,st,fret:f,t,d,on:LEAD+sched[i].s*spb,off:LEAD+sched[i].e*spb}));
+    const comp=$('comp').checked?p.comp.flatMap(([b,ms],ci)=>{const nb=ci+1<p.comp.length?p.comp[ci+1][0]:C;return ms.map((m,k)=>({midi:m,on:LEAD+b*spb+k*.014,off:LEAD+(b+(nb-b)*.93)*spb}))}):[];
+    const buf=await TONE.render({notes,comp,bpm:60/spb,len:LEAD+C*spb+2.6}),n=buf.length,f=Math.floor(.6*SR);
+    for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<f;i++)d[n-1-i]*=i/f}
+    return done(buf);
+  }catch(e){toneNG=true;console.warn('ギターの素材を使えません',e)}
   const len=Math.ceil((LEAD+C*spb+1.6)*SR),oc=new OfflineAudioContext(2,len,SR);
   const shelf=oc.createBiquadFilter();shelf.type='lowshelf';shelf.frequency.value=220;shelf.gain.value=6;
   const mid=oc.createBiquadFilter();mid.type='peaking';mid.frequency.value=900;mid.Q.value=0.8;mid.gain.value=-2;
@@ -313,8 +325,7 @@ async function render(p){
   sched.forEach(n=>put(pluckBuf(n.midi,Math.max(0.08,(n.e-n.s)*spb*0.98),1),LEAD+n.s*spb,0.9));
   if($('comp').checked)p.comp.forEach(([b,ms],ci)=>{const nb=ci+1<p.comp.length?p.comp[ci+1][0]:C;
     ms.forEach((m,k)=>put(pluckBuf(m,(nb-b)*spb*0.95,1),LEAD+b*spb+k*0.015,m<45?0.42:0.2))});
-  const buf=await oc.startRendering();const A=buf.getChannelData(0),B=buf.getChannelData(1);if(clk)addClicks(A,B,C,spb);
-  return lp?{A,B,sched,spb,C,lp}:{url:URL.createObjectURL(toWav(A,B)),sched,spb,C,lp};
+  return done(await oc.startRendering());
 }
 // 1周ぶんの音を約1分になるまで重ねてつなぐ（余韻は次の周に重なる）
 function loopUrl(r){const c=r.C*r.spb*SR,N=Math.max(2,Math.ceil(60*SR/c)),n=Math.round(N*c),mk=S=>{const o=new Float32Array(n);
