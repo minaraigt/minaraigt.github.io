@@ -1,4 +1,4 @@
-// ギターの音（採譜動画と同じ音色「H」）。素材は1音ずつ録音された本物のギター（Karoryfer「Emily Guitar」、CC0、tone_data.js）
+// ギターの音（採譜動画と同じ音色「H」の高音を絞ったもの）。素材は1音ずつ録音された本物のギター（Karoryfer「Emily Guitar」、CC0、tone_data.js）
 // 弾き方（強弱・ハンマリング・軽い揺らし）→ 圧縮 → 真空管アンプ → 12インチの箱 → 付点8分のディレイとホール残響
 // 使い方: await TONE.render({notes:[{midi,st,fret,t:拍,d:拍,on:秒,off:秒}],comp:[{midi,on,off}],len:秒,bpm}) → AudioBuffer（44.1kHz・左右）
 window.TONE=(()=>{
@@ -13,6 +13,9 @@ function load(){return ready||(ready=script().then(()=>{const D=window.TONE_DATA
 // 2次のフィルター（配列をその場で書き換える）
 function bq(x,type,f){const w=2*Math.PI*f/SR,c=Math.cos(w),al=Math.sin(w)*Math.SQRT1_2,a0=1+al,k=type==='lp'?(1-c)/2:(1+c)/2,b0=k/a0,b1=(type==='lp'?2:-2)*k/a0,a1=-2*c/a0,a2=(1-al)/a0;
   let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<x.length;i++){const v=x[i],y=b0*v+b1*x1+b0*x2-a1*y1-a2*y2;x2=x1;x1=v;y2=y1;y1=y;x[i]=y}return x}
+// 高音を絞る（2026-12-30 本人が選んだ「K」）：600Hz から上を9デシベル下げ、1500Hz から上をなだらかに落とす
+function dark(x){const A=Math.pow(10,-9/40),w=2*Math.PI*600/SR,c=Math.cos(w),q=2*Math.sqrt(A)*Math.sin(w)/1.4,a0=(A+1)-(A-1)*c+q,b0=A*((A+1)+(A-1)*c+q)/a0,b1=-2*A*((A-1)+(A+1)*c)/a0,b2=A*((A+1)+(A-1)*c-q)/a0,a1=2*((A-1)-(A+1)*c)/a0,a2=((A+1)-(A-1)*c-q)/a0;
+  let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<x.length;i++){const v=x[i],y=b0*v+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=v;y2=y1;y1=y;x[i]=y}return bq(x,'lp',1500)}
 const pct=(x,q)=>{const s=new Float32Array(Math.ceil(x.length/8));for(let i=0;i<s.length;i++)s[i]=Math.abs(x[i*8]);s.sort();return s[Math.floor((s.length-1)*q)]+1e-9};
 function comp(y){const n=64,m=Math.floor(y.length/n)+1,g=new Float32Array(m+1),ca=Math.exp(-n/SR/.008),cr=Math.exp(-n/SR/.2);let v=0;
   for(let i=0;i<m;i++){let s=0;for(let k=i*n;k<Math.min(y.length,(i+1)*n);k++)s+=y[k]*y[k];const x=Math.sqrt(s/n)+1e-9,c=x>v?ca:cr;v=c*v+(1-c)*x;const d=20*Math.log10(v+1e-9);g[i]=Math.pow(10,-Math.log(1+Math.exp((d+17)/3))*3*(1-1/1.7)/20)}g[m]=g[m-1];
@@ -20,7 +23,7 @@ function comp(y){const n=64,m=Math.floor(y.length/n)+1,g=new Float32Array(m+1),c
 function amp(y){let k=1/pct(y,.997);for(let i=0;i<y.length;i++)y[i]*=k;comp(y);k=1/pct(y,.997);for(let i=0;i<y.length;i++)y[i]*=k;
   const L=new Float32Array(y.length),a=Math.exp(-2*Math.PI*220/SR),t1=Math.tanh(.1),t2=Math.tanh(.2);let x1=0,l=0;
   for(let i=0;i<y.length;i++){l=a*(l+y[i]-x1);x1=y[i];L[i]=(Math.tanh(l*2.4+.2)-t2)/2.4;y[i]=(Math.tanh(y[i]*.6+.1)-t1)/.6}
-  bq(L,'lp',3200);for(let i=0;i<y.length;i++)y[i]+=.22*L[i];return bq(y,'hp',65)}
+  bq(L,'lp',3200);for(let i=0;i<y.length;i++)y[i]+=.22*L[i];return dark(bq(y,'hp',65))}
 function hallIR(){if(hall)return hall;const n=Math.floor(3*SR),pre=Math.floor(.032*SR),oc=new OfflineAudioContext(1,1,SR),b=oc.createBuffer(2,n+pre,SR);
   for(let c=0;c<2;c++){const r=rng(31+c),h=new Float32Array(n);
     for(const[lo,hi,q,g]of[[220,500,1,.55],[500,1200,1,1],[1200,2600,.8,.8],[2600,5200,.5,.45]]){const z=new Float32Array(n);for(let i=0;i<n;i++)z[i]=Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r());bq(bq(z,'hp',lo),'lp',hi);for(let i=0;i<n;i++)h[i]+=g*z[i]*Math.pow(10,-3*i/SR/(2.3*q))}
